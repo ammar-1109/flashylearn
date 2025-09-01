@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashyLearn - Home</title>
+    <style>
+        /* Global Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #EAF6FF;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 22px;
+            color: #FF6600;
+            margin-bottom: 10px;
+        }
+
+        .welcome-text {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        /* AI Generation Section */
+        .ai-generation-section {
+            width: 90%;
+            max-width: 300px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .topic-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #FF6600;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .ai-generate-btn {
+            background-color: #FF6600;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .ai-generate-btn:hover {
+            background-color: #FF3300;
+        }
+
+        /* Flashcard Container */
+        .flashcard-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 100px;
+            width: 100%;
+        }
+
+        .flashcard {
+            width: 90%;
+            max-width: 300px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+            font-size: 18px;
+            font-weight: bold;
+            transition: transform 0.3s ease-in-out;
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+            display: block;
+        }
+
+        .flashcard:hover {
+            transform: scale(1.05);
+        }
+
+        .no-cards {
+            color: #666;
+            font-style: italic;
+            margin: 20px 0;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 10px;
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 10px 0;
+            border-radius: 20px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #FF6600;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .nav-btn:hover {
+            color: #FF3300;
+        }
+
+        .create-btn {
+            background-color: #FF6600;
+            color: white;
+            padding: 12px;
+            border-radius: 50%;
+            font-size: 18px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .create-btn:hover {
+            background-color: #FF3300;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .container {
+                width: 95%;
+            }
+            .flashcard {
+                width: 95%;
+                font-size: 16px;
+            }
+            .bottom-nav {
+                width: 95%;
+            }
+            .nav-btn {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome to FlashyLearn!</h1>
+        <p class="welcome-text">Here are your recommended flashcards</p>
+
+        <!-- AI Generation Section -->
+        <div class="ai-generation-section">
+            <input type="text" 
+                   class="topic-input" 
+                   id="topicInput" 
+                   placeholder="Enter a topic (e.g., Python basics)"
+                   autocomplete="off">
+            <button class="ai-generate-btn" onclick="generateFlashcards()">
+                Generate AI Flashcards
+            </button>
+        </div>
+
+        <div class="flashcard-container">
+            <div class="flashcard">What is Newton's First Law?</div>
+            <div class="flashcard">Translate "Good Morning" to German</div>
+            <div class="flashcard">Solve: 5x + 3 = 23</div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="{{ url_for('topichome') }}" class="nav-btn">Topics</a>
+        <a href="{{ url_for('newcard') }}" class="create-btn">+</a>
+        <a href="{{ url_for('classroomindex') }}" class="nav-btn">Classroom</a>
+        <a href="{{ url_for('profile') }}" class="nav-btn">Profile</a>
+    </div>
+
+    <script>
+        function generateFlashcards() {
+            const topic = document.getElementById('topicInput').value.trim();
+            if (!topic) {
+                alert('Please enter a topic');
+                return;
+            }
+            // Add your flashcard generation logic here
+            console.log('Generating flashcards for:', topic);
+        }
+    </script>
+</body>
+</html>

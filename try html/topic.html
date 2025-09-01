@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topic - FlashyLearn</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #EAF6FF;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: #007BFF;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        /* Flashcard Container */
+        .flashcards-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        /* Individual Flashcard */
+        .flashcard {
+            width: 150px;
+            height: 200px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .flashcard:hover {
+            transform: scale(1.05);
+        }
+
+        /* Stream Button */
+        .stream-button {
+            background: #28A745;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2 id="topicTitle">Topic Name</h2>
+    
+    <!-- Status Bar -->
+    <div id="statusBar" class="status-bar">Progress: 0%</div>
+
+    <!-- Flashcards -->
+    <div id="flashcardsContainer" class="flashcards-container"></div>
+
+    <!-- Stream Flashcards Button -->
+    <button class="stream-button" onclick="streamFlashcards()">Stream Flashcards</button>
+
+    <script>
+        let topic = new URLSearchParams(window.location.search).get("topic") || "Unknown Topic";
+        document.getElementById("topicTitle").innerText = "📂 " + topic;
+
+        function loadFlashcards() {
+            let flashcardsContainer = document.getElementById("flashcardsContainer");
+            flashcardsContainer.innerHTML = ""; 
+
+            let flashcards = JSON.parse(localStorage.getItem(topic)) || [];
+            if (flashcards.length === 0) {
+                flashcardsContainer.innerHTML = "<p>No flashcards available.</p>";
+            } else {
+                flashcards.forEach(card => {
+                    let div = document.createElement("div");
+                    div.className = "flashcard";
+                    div.innerText = card.question;
+                    div.onclick = () => alert("Answer: " + card.answer);
+                    flashcardsContainer.appendChild(div);
+                });
+            }
+
+            updateProgress(flashcards);
+        }
+
+        function updateProgress(flashcards) {
+            let statusBar = document.getElementById("statusBar");
+            let total = flashcards.length;
+            if (total === 0) {
+                statusBar.innerText = "Progress: No Data";
+                return;
+            }
+
+            let excellent = flashcards.filter(card => card.status === "Excellent").length;
+            let good = flashcards.filter(card => card.status === "Good").length;
+            let percentage = ((excellent * 2 + good) / (total * 2)) * 100;
+            statusBar.innerText = `Progress: ${percentage.toFixed(1)}% Mastered`;
+        }
+
+        function streamFlashcards() {
+            let flashcards = JSON.parse(localStorage.getItem(topic)) || [];
+            if (flashcards.length === 0) {
+                alert("No flashcards to stream.");
+                return;
+            }
+
+            let index = 0;
+            function showNextCard() {
+                if (index >= flashcards.length) {
+                    alert("End of Flashcards.");
+                    return;
+                }
+                let card = flashcards[index];
+                let status = prompt(`Q: ${card.question}\nA: ${card.answer}\nHow did you do? (Excellent/Good/Bad)`);
+                flashcards[index].status = status;
+                localStorage.setItem(topic, JSON.stringify(flashcards));
+                index++;
+                showNextCard();
+            }
+            showNextCard();
+        }
+
+        window.onload = loadFlashcards;
+    </script>
+
+</body>
+</html>

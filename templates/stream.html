@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream Mode - {{ topic }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #EAF6FF;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            box-sizing: border-box;
+        }
+
+        .score-container {
+            font-size: 18px;
+            font-weight: bold;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .progress-container {
+            margin-left: 20px;
+            font-size: 16px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+            perspective: 1000px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+            box-sizing: border-box;
+        }
+
+        .front {
+            background: #FF6600;
+            color: white;
+        }
+
+        .back {
+            background: white;
+            color: black;
+            transform: rotateY(180deg);
+        }
+
+        .button-container {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .flip-button { background: #FF3300; color: white; }
+        .next-button { background: #007BFF; color: white; }
+        .give-up-button { background: #dc3545; color: white; }
+        .shuffle-button { background: #17a2b8; color: white; }
+        
+        .status-buttons {
+            display: none;
+            margin-top: 15px;
+            gap: 10px;
+        }
+
+        .excellent { background: #28a745; color: white; }
+        .good { background: #ffc107; color: black; }
+        .not-good { background: #fd7e14; color: white; }
+        .bad { background: #dc3545; color: white; }
+
+        .error-message {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        #question, #answer {
+            transition: opacity 0.3s;
+            font-size: 1.2em;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .card-fade-enter {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .card-fade-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>{{ topic if topic else 'All Topics' }} - Stream Mode</h2>
+        <div style="display: flex; align-items: center;">
+            <div class="score-container">Score: <span id="score">0</span></div>
+            <div class="progress-container">Cards: <span id="progress">0/0</span></div>
+        </div>
+    </div>
+
+    <div id="errorMessage" class="error-message"></div>
+
+    <div class="container">
+        <div class="flashcard" id="flashcard">
+            <div class="card front">
+                <span id="question"></span>
+                <button class="flip-button" id="flipButton">Show Answer</button>
+            </div>
+            <div class="card back">
+                <span id="answer"></span>
+                <div class="status-buttons" id="statusButtons">
+                    <button class="excellent" data-status="Excellent">Excellent (+2)</button>
+                    <button class="good" data-status="Good">Good (+1)</button>
+                    <button class="not-good" data-status="Not Good">Not Good (0)</button>
+                    <button class="bad" data-status="Bad">Bad (0)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="button-container">
+        <button class="shuffle-button" id="shuffleButton">Shuffle Cards</button>
+        <button class="next-button" id="nextButton" style="display: none;">Next Card</button>
+        <button class="give-up-button" id="giveUpButton">Give Up</button>
+    </div>
+
+    <script>
+        let flashcardsData = [];
+        let seenCards = new Set();
+        let currentCardIndex = 0;
+        let score = 0;
+        let isTransitioning = false;
+
+        try {
+            flashcardsData = JSON.parse('{{ flashcards|tojson|safe }}');
+            if (!Array.isArray(flashcardsData)) {
+                throw new Error('Flashcards data is not in the expected format');
+            }
+            // Shuffle initially
+            shuffleArray(flashcardsData);
+        } catch (error) {
+            console.error('Error parsing flashcards data:', error);
+            showError('There was an error loading the flashcards. Please refresh the page or contact support.');
+        }
+
+        const elements = {
+            flashcard: document.getElementById('flashcard'),
+            question: document.getElementById('question'),
+            answer: document.getElementById('answer'),
+            flipButton: document.getElementById('flipButton'),
+            statusButtons: document.getElementById('statusButtons'),
+            nextButton: document.getElementById('nextButton'),
+            shuffleButton: document.getElementById('shuffleButton'),
+            scoreDisplay: document.getElementById('score'),
+            progressDisplay: document.getElementById('progress'),
+            giveUpButton: document.getElementById('giveUpButton'),
+            errorMessage: document.getElementById('errorMessage')
+        };
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showError(message, duration = 5000) {
+            elements.errorMessage.textContent = message;
+            elements.errorMessage.style.display = 'block';
+            setTimeout(() => {
+                elements.errorMessage.style.display = 'none';
+            }, duration);
+        }
+
+        function updateProgress() {
+            elements.progressDisplay.textContent = `${seenCards.size}/${flashcardsData.length}`;
+        }
+
+        function displayCard() {
+            try {
+                if (currentCardIndex >= flashcardsData.length) {
+                    if (seenCards.size === flashcardsData.length) {
+                        handleGameCompletion();
+                        return;
+                    }
+                    // Reset and shuffle if there are still unseen cards
+                    shuffleArray(flashcardsData);
+                    currentCardIndex = 0;
+                }
+
+                const currentCard = flashcardsData[currentCardIndex];
+                if (!currentCard || !currentCard.question || !currentCard.answer) {
+                    throw new Error('Invalid card data');
+                }
+
+                elements.question.style.opacity = '0';
+                elements.answer.style.opacity = '0';
+                elements.flashcard.classList.remove('flipped');
+                isTransitioning = true;
+
+                setTimeout(() => {
+                    elements.question.textContent = currentCard.question;
+                    elements.answer.textContent = currentCard.answer;
+                    
+                    elements.flipButton.style.display = 'block';
+                    elements.statusButtons.style.display = 'none';
+                    elements.nextButton.style.display = 'none';
+                    
+                    const statusButtons = elements.statusButtons.querySelectorAll('button');
+                    statusButtons.forEach(btn => btn.disabled = false);
+
+                    elements.question.style.opacity = '1';
+                    elements.answer.style.opacity = '1';
+                    
+                    isTransitioning = false;
+                    updateProgress();
+                }, 300);
+                
+            } catch (error) {
+                console.error('Error displaying card:', error);
+                showError('There was an error displaying the card. Please try again.');
+            }
+        }
+
+        async function handleGameCompletion() {
+            alert(`Congratulations! You've completed all cards. Final score: ${score}`);
+            await saveScore();
+        }
+
+        async function saveScore(retryCount = 3) {
+            for (let i = 0; i < retryCount; i++) {
+                try {
+                    const response = await fetch('/save_score', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            topic: '{{ topic }}',
+                            score: score
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    window.location.href = '{{ topic }}'
+                        ? '/topic/{{ topic }}'
+                        : '/topichome';
+                    return;
+                } catch (error) {
+                    console.error(`Error saving score (attempt ${i + 1}):`, error);
+                    if (i === retryCount - 1) {
+                        showError('Unable to save score. Please try again later.');
+                    }
+                }
+            }
+        }
+
+        async function saveCardStatus(cardId, status, retryCount = 3) {
+            for (let i = 0; i < retryCount; i++) {
+                try {
+                    const response = await fetch('/save_stream_status', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            card_id: cardId,
+                            status: status
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    return true;
+                } catch (error) {
+                    console.error(`Error saving card status (attempt ${i + 1}):`, error);
+                    if (i === retryCount - 1) {
+                        showError('Unable to save card status. Please try again.');
+                        return false;
+                    }
+                }
+            }
+        }
+
+        elements.flipButton.addEventListener('click', () => {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            
+            elements.flashcard.classList.add('flipped');
+            elements.flipButton.style.display = 'none';
+            
+            setTimeout(() => {
+                elements.statusButtons.style.display = 'flex';
+                elements.nextButton.style.display = 'inline-block';
+                isTransitioning = false;
+            }, 600);
+        });
+
+        elements.statusButtons.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', async function() {
+                if (this.disabled) return;
+                
+                const status = this.dataset.status;
+                const currentCard = flashcardsData[currentCardIndex];
+                
+                if (status === 'Excellent') score += 2;
+                else if (status === 'Good') score += 1;
+                
+                elements.scoreDisplay.textContent = score;
+                seenCards.add(currentCard.id);
+                updateProgress();
+
+                elements.statusButtons.querySelectorAll('button').forEach(btn => btn.disabled = true);
+                elements.nextButton.disabled = false;
+
+                await saveCardStatus(currentCard.id, status);
+            });
+        });
+
+        elements.nextButton.addEventListener('click', () => {
+            if (isTransitioning) return;
+            currentCardIndex++;
+            displayCard();
+        });
+
+        elements.shuffleButton.addEventListener('click', () => {
+            if (isTransitioning) return;
+            shuffleArray(flashcardsData);
+            currentCardIndex = 0;
+            displayCard();
+        });
+
+        elements.giveUpButton.addEventListener('click', async () => {
+            if (confirm('Are you sure you want to give up? Your progress will be saved.')) {
+                await saveScore();
+            }
+        });
+
+        displayCard();
+        updateProgress();
+
+        document.addEventListener('submit', (e) => {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>

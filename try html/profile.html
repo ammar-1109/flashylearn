@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashyLearn - Profile</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #EAF6FF;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Back Button */
+        .back-btn {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            font-size: 20px;
+            text-decoration: none;
+            color: #FF6600;
+            font-weight: bold;
+        }
+
+        /* Profile Section */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 10px;
+        }
+
+        .profile-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #FF6600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .profile-info {
+            text-align: left;
+        }
+
+        .profile-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .profile-email {
+            font-size: 14px;
+            color: gray;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            width: 100%;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .progress-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 10px;
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* Progress Colors */
+        .excellent { background: #28a745; }
+        .good { background: #ffc107; }
+        .not-good { background: #ff8800; }
+        .bad { background: #dc3545; }
+
+        /* Labels for Progress Bars */
+        .progress-label {
+            position: absolute;
+            top: -18px;
+            left: 0;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            margin-top: 20px;
+            background: #FF6600;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #FF3300;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Back Button -->
+        <a href="{{ url_for('home') }}" class="back-btn">&#8592; Back</a>
+
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-icon">A</div>
+            <div class="profile-info">
+                <div class="profile-name">{{ user.name }}</div>
+                <div class="profile-email">{{ user.email }}</div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-section">
+            <div class="progress-title">Total Flashcards: {{ total_cards }}</div>
+
+            <div class="progress-bar-container">
+                <span class="progress-label">Excellent</span>
+                <div class="progress-bar excellent" style="width: {{ excellent_percentage }}%;"></div>
+            </div>
+
+            <div class="progress-bar-container">
+                <span class="progress-label">Good</span>
+                <div class="progress-bar good" style="width: {{ good_percentage }}%;"></div>
+            </div>
+
+            <div class="progress-bar-container">
+                <span class="progress-label">Needs Improvement</span>
+                <div class="progress-bar not-good" style="width: {{ not_good_percentage }}%;"></div>
+            </div>
+
+            <div class="progress-bar-container">
+                <span class="progress-label">Weak</span>
+                <div class="progress-bar bad" style="width: {{ bad_percentage }}%;"></div>
+            </div>
+        </div>
+
+        <!-- Logout Button -->
+        <a href="{{ url_for('logout') }}" class="logout-btn">Log Out</a>
+    </div>
+</body>
+</html>

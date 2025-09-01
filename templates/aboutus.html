@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - FlashyLearn</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #EAF6FF;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            font-size: 26px;
+            color: #FF6600;
+        }
+
+        p {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s ease-in-out;
+            background-color: #FF9900;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>About FlashyLearn</h1>
+        <p><strong>Our Mission:</strong> We believe that learning should be fun, interactive, and engaging. FlashyLearn is designed to gamify education through the power of flashcards, making knowledge retention easy and enjoyable.</p>
+        <p><strong>How It Works:</strong> Our platform allows learners to create, manage, and practice flashcards in an interactive way. With a score-based reward system and badges, students stay motivated while mastering new concepts.</p>
+        <p><strong>Why FlashyLearn?</strong></p>
+        <ul style="text-align: left; margin: 0 auto; max-width: 500px;">
+            <li>🔹 Gamified learning experience</li>
+            <li>🔹 Personalized flashcard creation</li>
+            <li>🔹 Competitive scoring and rewards</li>
+            <li>🔹 Accessible and easy-to-use interface</li>
+        </ul>
+        <p>Join us in transforming education into an exciting adventure! 🚀</p>
+        <a href="{{ url_for('index') }}" class="btn">Back to Home</a>
+    </div>
+</body>
+</html>

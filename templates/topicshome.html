@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topics - FlashyLearn</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #EAF6FF;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 1400px;
+            width: 90%;
+            margin: 0 auto;
+            padding: 40px 20px 100px;
+        }
+        
+        h2 {
+            color: #FF6600;
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+        }
+        
+        .topics-container {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            padding: 20px;
+        }
+        
+        .topic-row {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            cursor: pointer;
+            min-height: 100px;
+            width: 100%;
+        }
+        
+        .topic-row:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .topic-icon {
+            font-size: 2.2em;
+            margin-right: 25px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            flex-shrink: 0;
+            transition: background-color 0.3s;
+        }
+        
+        .topic-info {
+            flex: 1;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+        }
+        
+        .topic-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+        
+        .topic-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.2em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .color-picker {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+        
+        .color-picker:hover {
+            transform: scale(1.1);
+        }
+        
+        .topic-count {
+            color: #666;
+            font-size: 1em;
+            background-color: #f0f0f0;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-align: center;
+            align-self: flex-start;
+            white-space: nowrap;
+        }
+        
+        .topic-arrow {
+            color: #FF6600;
+            margin-left: 20px;
+            font-size: 1.4em;
+            flex-shrink: 0;
+        }
+        
+        .no-topics {
+            color: #666;
+            font-style: italic;
+            padding: 60px 40px;
+            text-align: center;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin: 40px auto;
+            max-width: 600px;
+            width: 90%;
+        }
+        
+        .no-topics .topic-icon {
+            margin: 0 auto 20px;
+        }
+        
+        .no-topics p {
+            font-size: 1.1em;
+            margin: 0;
+            line-height: 1.5;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+        
+        .nav-btn {
+            flex: 1;
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #FF6600;
+            text-decoration: none;
+            transition: 0.3s;
+            border-radius: 20px;
+        }
+        
+        .nav-btn:hover {
+            background-color: #FFF4EC;
+        }
+        
+        .create-btn {
+            background-color: #FF6600;
+            color: white;
+            padding: 15px;
+            border-radius: 50%;
+            font-size: 24px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(255, 102, 0, 0.3);
+            transition: 0.3s;
+            margin: 0 30px;
+        }
+        
+        .create-btn:hover {
+            transform: translateY(-3px);
+            background-color: #ff7519;
+            box-shadow: 0 6px 16px rgba(255, 102, 0, 0.4);
+        }
+        
+        .stream-all-btn {
+            background-color: #FF6600;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stream-all-btn:hover {
+            background-color: #ff7519;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 10px 100px;
+                width: 95%;
+            }
+            
+            .topics-container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                padding: 10px;
+            }
+            
+            .topic-row {
+                padding: 15px;
+                min-height: 80px;
+            }
+            
+            .topic-icon {
+                font-size: 1.8em;
+                width: 45px;
+                height: 45px;
+                margin-right: 15px;
+            }
+            
+            .topic-name {
+                font-size: 1.1em;
+            }
+            
+            .topic-count {
+                padding: 8px 15px;
+                font-size: 0.9em;
+            }
+        
+            h2 {
+                margin: 0 0 30px 0;
+                font-size: 2rem;
+            }
+        
+            .bottom-nav {
+                bottom: 10px;
+                padding: 10px 20px;
+                border-radius: 25px;
+            }
+        
+            .create-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+                margin: 0 20px;
+            }
+        
+            .nav-btn {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-container">
+            <a href="{{ url_for('streamall') }}" class="stream-all-btn" id="streamButton">
+                <i class="fas fa-play"></i> Stream All
+            </a>
+            <h2><i class="fas fa-book"></i> My Topics</h2>
+        </div>
+
+        <div class="topics-container">
+            <!-- Bookmarks folder -->
+            <div class="topic-row" onclick="window.location.href='#'">
+                <div class="topic-icon" style="background-color: #4A90E2">
+                    <i class="fas fa-folder" style="color: white;"></i>
+                </div>
+                <div class="topic-info">
+                    <div class="topic-header">
+                        <div class="topic-name">Bookmarks</div>
+                        <input type="color" 
+                               class="color-picker" 
+                               value="#4A90E2"
+                               data-topic="My Documents"
+                               onclick="event.stopPropagation()"
+                               onchange="updateTopicColor(this)">
+                    </div>
+                    <div class="topic-count">0 cards</div>
+                </div>
+                <div class="topic-arrow">
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+            
+            {% if topics %}
+                {% for topic in topics %}
+                    <div class="topic-row" onclick="window.location.href='{{ url_for('view_topic', topic_name=topic.topic) }}'">
+                        <div class="topic-icon" style="background-color: {{ topic.color }}">
+                            <i class="fas fa-book-open" style="color: white;"></i>
+                        </div>
+                        <div class="topic-info">
+                            <div class="topic-header">
+                                <div class="topic-name">{{ topic.topic }}</div>
+                                <input type="color" 
+                                       class="color-picker" 
+                                       value="{{ topic.color }}"
+                                       data-topic="{{ topic.topic }}"
+                                       onclick="event.stopPropagation()"
+                                       onchange="updateTopicColor(this)">
+                            </div>
+                            <div class="topic-count">{{ topic.count }} card{{ 's' if topic.count != 1 else '' }}</div>
+                        </div>
+                        <div class="topic-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-topics">
+                    <div class="topic-icon">📝</div>
+                    <p>No topics available. Create your first flashcard to get started!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <a href="{{ url_for('home') }}" class="nav-btn">Home</a>        
+        <a href="{{ url_for('newcard') }}" class="create-btn">+</a>
+        <a href="{{ url_for('profile') }}" class="nav-btn">Profile</a>
+    </div>
+
+    <script>
+        function updateTopicColor(colorPicker) {
+            const topic = colorPicker.dataset.topic;
+            const color = colorPicker.value;
+            
+            fetch('/update_topic_color', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    topic: topic,
+                    color: color
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update the topic icon background color
+                    colorPicker.closest('.topic-row').querySelector('.topic-icon').style.backgroundColor = color;
+                } else {
+                    alert('Error updating color');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating color');
+            });
+        }
+
+        document.getElementById("streamButton").addEventListener("click", async (e) => {
+            e.preventDefault();
+            try {
+                const response = await fetch('/streamall');
+                const data = await response.text();
+                console.log(data);
+            } catch (error) {
+                console.error("Error streaming:", error);
+            }
+        });
+    </script>
+</body>
+</html>

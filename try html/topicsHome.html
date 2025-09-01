@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topics - FlashyLearn</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #EAF6FF;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        /* Topics Container */
+        .topics-wrapper {
+            display: flex;
+            overflow-x: auto;
+            padding: 10px;
+            gap: 15px;
+            white-space: nowrap;
+        }
+
+        /* Individual Topic Folder */
+        .topic-folder {
+            background: #f3f3f3;
+            padding: 15px;
+            border-radius: 8px;
+            min-width: 120px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .topic-folder {
+                min-width: 100px;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h2>📂 Topics</h2>
+
+    <div id="topicsContainer" class="topics-wrapper"></div>
+
+    <script>
+        function loadTopics() {
+            let topicsContainer = document.getElementById("topicsContainer");
+            topicsContainer.innerHTML = ""; // Clear previous topics
+
+            let topics = JSON.parse(localStorage.getItem("topics")) || [];
+            if (topics.length === 0) {
+                topicsContainer.innerHTML = "<p>No topics available.</p>";
+            } else {
+                topics.forEach(topic => {
+                    let div = document.createElement("div");
+                    div.className = "topic-folder";
+                    div.innerText = "📂 " + topic;
+                    topicsContainer.appendChild(div);
+                });
+            }
+        }
+
+        window.onload = loadTopics;
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Flashcard - FlashyLearn</title>
+    <style>
+        /* Global Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #EAF6FF;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        h1 {
+            font-size: 22px;
+            color: #FF6600;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-size: 16px;
+            font-weight: bold;
+            display: block;
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        /* Auto-Suggestions */
+        .suggestions {
+            position: absolute;
+            background: white;
+            border: 1px solid #ccc;
+            width: 90%;
+            max-width: 360px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: none;
+            text-align: left;
+            border-radius: 5px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            top: 100%;
+            left: 5%;
+        }
+
+        .suggestions li {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .suggestions li:hover {
+            background-color: #FF6600;
+            color: white;
+        }
+
+        .btn {
+            background-color: #FF6600;
+            color: white;
+            border: none;
+            padding: 12px;
+            margin-top: 20px;
+            width: 100%;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #FF3300;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .container {
+                width: 95%;
+            }
+
+            input {
+                font-size: 14px;
+            }
+
+            .btn {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Create a Flashcard</h1>
+
+        <label for="question">Front (Question):</label>
+        <input type="text" id="question" placeholder="Enter your question..." required>
+
+        <label for="answer">Back (Answer):</label>
+        <input type="text" id="answer" placeholder="Enter the answer..." required>
+
+        <label for="topic">Topic:</label>
+        <input type="text" id="topic" placeholder="Enter or select a topic..." oninput="showSuggestions()">
+        <ul class="suggestions" id="suggestionsList"></ul>
+
+        <button class="btn" onclick="saveFlashcard()">Save Flashcard</button>
+    </div>
+
+    <script>
+        function saveFlashcard() {
+            let question = document.getElementById("question").value.trim();
+            let answer = document.getElementById("answer").value.trim();
+            let topic = document.getElementById("topic").value.trim();
+
+            if (question === "" || answer === "" || topic === "") {
+                alert("Please fill out all fields!");
+                return;
+            }
+
+            // Get stored flashcards and topics
+            let flashcards = JSON.parse(localStorage.getItem("flashcards")) || [];
+            let topics = JSON.parse(localStorage.getItem("topics")) || [];
+
+            // Save flashcard
+            flashcards.push({ question, answer, topic });
+            localStorage.setItem("flashcards", JSON.stringify(flashcards));
+
+            // Save topic if it's new
+            if (!topics.includes(topic)) {
+                topics.push(topic);
+                localStorage.setItem("topics", JSON.stringify(topics));
+            }
+
+            alert("Flashcard saved successfully!");
+            location.href = "homepage.html";
+        }
+
+        function showSuggestions() {
+            let input = document.getElementById("topic").value.toLowerCase();
+            let suggestionsList = document.getElementById("suggestionsList");
+
+            // Get stored topics
+            let topics = JSON.parse(localStorage.getItem("topics")) || [];
+
+            // Filter suggestions based on input
+            let filteredTopics = topics.filter(topic => topic.toLowerCase().includes(input));
+
+            // Display suggestions but allow free typing
+            if (filteredTopics.length > 0 && input !== "") {
+                suggestionsList.innerHTML = "";
+                filteredTopics.forEach(topic => {
+                    let li = document.createElement("li");
+                    li.textContent = topic;
+                    li.onclick = () => {
+                        document.getElementById("topic").value = topic;
+                        suggestionsList.style.display = "none";
+                    };
+                    suggestionsList.appendChild(li);
+                });
+                suggestionsList.style.display = "block";
+            } else {
+                suggestionsList.style.display = "none";
+            }
+        }
+
+        // Hide suggestions when clicking outside
+        document.addEventListener("click", function(event) {
+            if (!document.getElementById("topic").contains(event.target)) {
+                document.getElementById("suggestionsList").style.display = "none";
+            }
+        });
+    </script>
+
+</body>
+</html>

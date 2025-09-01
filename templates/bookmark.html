@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashyLearn - Bookmarks</title>
+    <style>
+        /* Global Styles matching FlashyLearn */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #EAF6FF;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 22px;
+            color: #FF6600;
+            margin-bottom: 10px;
+        }
+
+        /* Bookmarks Section */
+        .bookmarks-section {
+            width: 90%;
+            max-width: 300px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .category {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .category-title {
+            color: #FF6600;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: left;
+            border-bottom: 2px solid #FF6600;
+            padding-bottom: 5px;
+        }
+
+        .bookmark-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .bookmark-item {
+            background-color: #f8f8f8;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .bookmark-item:hover {
+            transform: scale(1.02);
+        }
+
+        .bookmark-link {
+            display: block;
+            padding: 12px;
+            color: #333;
+            text-decoration: none;
+            text-align: left;
+        }
+
+        .bookmark-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .bookmark-description {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Bottom Navigation (matching FlashyLearn) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 10px;
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 10px 0;
+            border-radius: 20px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #FF6600;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .nav-btn:hover {
+            color: #FF3300;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .container {
+                width: 95%;
+            }
+            .bookmarks-section {
+                width: 95%;
+            }
+            .nav-btn {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Learning Bookmarks</h1>
+
+        <div class="bookmarks-section">
+            <!-- Study Materials -->
+            <div class="category">
+                <h2 class="category-title">Study Materials</h2>
+                <ul class="bookmark-list">
+                    <li class="bookmark-item">
+                        <a href="#" class="bookmark-link">
+                            <div class="bookmark-title">Physics Notes</div>
+                            <div class="bookmark-description">Newton's Laws and Motion</div>
+                        </a>
+                    </li>
+                    <li class="bookmark-item">
+                        <a href="#" class="bookmark-link">
+                            <div class="bookmark-title">Math Formulas</div>
+                            <div class="bookmark-description">Essential Algebra References</div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Practice Resources -->
+            <div class="category">
+                <h2 class="category-title">Practice Resources</h2>
+                <ul class="bookmark-list">
+                    <li class="bookmark-item">
+                        <a href="#" class="bookmark-link">
+                            <div class="bookmark-title">Quiz Collection</div>
+                            <div class="bookmark-description">Self-assessment tests</div>
+                        </a>
+                    </li>
+                    <li class="bookmark-item">
+                        <a href="#" class="bookmark-link">
+                            <div class="bookmark-title">Problem Sets</div>
+                            <div class="bookmark-description">Practice problems with solutions</div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="{{ url_for('topichome') }}" class="nav-btn">Topics</a>
+        <a href="{{ url_for('classroomindex') }}" class="nav-btn">Classroom</a>
+        <a href="{{ url_for('profile') }}" class="nav-btn">Profile</a>
+    </div>
+</body>
+</html>

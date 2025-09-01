@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashyLearn - Profile</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #EAF6FF;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      position: relative;
+    }
+    /* Back Button */
+    .back-btn {
+      position: absolute;
+      left: 20px;
+      top: 20px;
+      text-decoration: none;
+      color: #FF6600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .back-btn:hover {
+      color: #FF3300;
+    }
+    /* Profile Section */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 40px 10px 20px;
+    }
+    .profile-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: #FF6600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      margin-right: 15px;
+    }
+    .profile-info {
+      text-align: left;
+    }
+    .profile-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+    }
+    .profile-email {
+      font-size: 14px;
+      color: gray;
+    }
+    /* Progress Section */
+    .progress-section {
+    width: 100%;
+    margin-top: 20px;
+    text-align: left;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.progress-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.progress-bar-container {
+    width: 100%;
+    background: #ddd;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 25px;
+    position: relative;
+    height: 30px; /* Increased height to accommodate text */
+}
+
+.progress-bar {
+    height: 100%;
+    transition: width 0.5s ease-in-out;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Status-specific styles */
+.excellent {
+    background-color: #4CAF50; /* Green */
+    width: 90%;
+}
+
+.good {
+    background-color: #2196F3; /* Blue */
+    width: 75%;
+}
+
+.not-good {
+    background-color: #FFC107; /* Yellow */
+    width: 45%;
+}
+
+.bad {
+    background-color: #F44336; /* Red */
+    width: 25%;
+}
+    /* Study Stats Section */
+    .stats-section {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #FF6600;
+      margin: 10px 0;
+    }
+    .stat-label {
+      color: #666;
+      font-size: 14px;
+    }
+    /* Study Tips Section */
+    .tips-section {
+      margin-top: 30px;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .tips-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 15px;
+    }
+    .tip-item {
+      display: flex;
+      align-items: start;
+      gap: 10px;
+      margin-bottom: 15px;
+      color: #555;
+    }
+    /* Logout Button */
+    .logout-btn {
+      margin-top: 30px;
+      background: #FF6600;
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      text-decoration: none;
+      font-weight: bold;
+      display: inline-block;
+      transition: 0.3s;
+    }
+    .logout-btn:hover {
+      background: #FF3300;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Back Button with Icon -->
+    <a href="{{ url_for('home') }}" class="back-btn">
+      <i class="fas fa-arrow-left"></i>
+      <span>Back to Dashboard</span>
+    </a>
+    
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="profile-icon">
+        {% if user.name %}
+          {{ user.name[0] }}
+        {% else %}
+          A
+        {% endif %}
+      </div>
+      <div class="profile-info">
+        <div class="profile-name">{{ user.name }}</div>
+        <div class="profile-email">{{ user.email }}</div>
+      </div>
+    </div>
+
+    <!-- Progress Section -->
+    <div class="progress-section">
+      <div class="progress-title">Flashcard Mastery Progress</div>
+      <div class="progress-bar-container">
+        <span class="progress-label">Excellent</span>
+        <div class="progress-bar excellent" style="width: {% if excellent_percentage %}{{ excellent_percentage }}{% else %}0{% endif %}%;"></div>
+      </div>
+      <div class="progress-bar-container">
+        <span class="progress-label">Good</span>
+        <div class="progress-bar good" style="width: {% if good_percentage %}{{ good_percentage }}{% else %}0{% endif %}%;"></div>
+      </div>
+      <div class="progress-bar-container">
+        <span class="progress-label">Needs Improvement</span>
+        <div class="progress-bar not-good" style="width: {% if not_good_percentage %}{{ not_good_percentage }}{% else %}0{% endif %}%;"></div>
+      </div>
+      <div class="progress-bar-container">
+        <span class="progress-label">Weak</span>
+        <div class="progress-bar bad" style="width: {% if bad_percentage %}{{ bad_percentage }}{% else %}0{% endif %}%;"></div>
+      </div>
+    </div>
+
+    <!-- Study Stats Section -->
+    <div class="stats-section">
+      <div class="stat-card">
+        <div class="stat-value">{{ total_cards }}</div>
+        <div class="stat-label">Total Flashcards</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ '%0.1f'|format(study_time|default(0)) }}</div>
+        <div class="stat-label">Study Hours This Week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ streak|default(0) }}</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+    </div>
+
+    <!-- Study Tips Section -->
+    <div class="tips-section">
+      <div class="tips-title">Personalized Study Tips</div>
+      <div class="tip-item">
+        <i class="fas fa-lightbulb" style="color: #FF6600;"></i>
+        <div>Review cards marked as "Needs Improvement" daily to strengthen your knowledge.</div>
+      </div>
+      <div class="tip-item">
+        <i class="fas fa-clock" style="color: #FF6600;"></i>
+        <div>Space out your study sessions - aim for 20-30 minute intervals with short breaks.</div>
+      </div>
+      <div class="tip-item">
+        <i class="fas fa-chart-line" style="color: #FF6600;"></i>
+        <div>Focus on moving cards from "Weak" to "Good" before tackling new content.</div>
+      </div>
+    </div>
+
+    <!-- Logout Button -->
+    <a href="{{ url_for('logout') }}" class="logout-btn">Log Out</a>
+  </div>
+</body>
+</html>
